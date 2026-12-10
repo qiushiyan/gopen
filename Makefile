@@ -5,7 +5,7 @@ BIN := $(PREFIX)/bin/gopen
 build:
 	go build -o gopen ./cmd/gopen
 
-# Built beside the destination and renamed into place, so tmux and shells
+# Built beside the destination and renamed into place, so Rex and shells
 # resolving gopen through PATH never see a partially written executable.
 install:
 	@mkdir -p "$(PREFIX)/bin"

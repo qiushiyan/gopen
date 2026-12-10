@@ -2,7 +2,7 @@
 
 A personal CLI that opens the current checkout on GitHub, branch-aware: the
 open PR's thread when the branch has one, otherwise the branch's file tree, or
-the commit when HEAD is detached. It prints the URL it opened, so shells, tmux,
+the commit when HEAD is detached. It prints the URL it opened, so shells, Rex,
 editors, and agents share one resolver. Git and `gh` stay the authorities;
 gopen owns only the choice of URL.
 
@@ -97,8 +97,8 @@ GitHub has nothing to show for an unpushed branch, so gopen needs a decision:
 - Without a terminal, or with `--print`, gopen opens and prints nothing and
   exits 3. `--print` never pushes, even with `-y`.
 
-Exit 3 is the contract a non-interactive caller branches on to ask its own
-way, as tmux's `confirm-before` does, then reruns with `-y`.
+Exit 3 is the contract a non-interactive caller branches on, to ask its own
+way and rerun with `-y`, or to say the branch needs a push.
 
 ## Output and exit codes
 
@@ -124,14 +124,10 @@ command line. Tests set `GOPEN_BROWSER` to a recording stub.
 
 ## Integration boundaries
 
-- **tmux `prefix g`** runs `~/dotfiles/tmux/.config/tmux/scripts/tmux-gopen.sh`,
-  which `cd`s to the pane's foreground path, calls `gopen` from PATH with stdin
-  from `/dev/null`, shows the URL with `display-message`, and on exit 3 asks
-  through `confirm-before` before calling `gopen -y`. The URL on stdout and exit
-  code 3 are the contract it relies on.
 - **Rex `prefix g`**, the `gopen` action in
-  `~/dotfiles/rex/.config/rex/lua/lab/tools.lua`, relies on the same two: it
-  runs `gopen </dev/null` in the block's directory and toasts by exit code, or
+  `~/dotfiles/rex/.config/rex/lua/lab/tools.lua`, relies on the URL on stdout
+  and exit code 3: it runs `gopen </dev/null` in the block's directory and
+  toasts by exit code (exit 3 tells the person to push from the pane), or
   `gopen --print </dev/null` when the URL must reach another machine, which
   Rex then opens or copies there.
 - **zsh** keeps only the `_gopen` completion in
